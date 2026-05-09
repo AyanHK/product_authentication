@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Product | Kashmir Authenticity Portal</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="logo"><a href="/">🌿 Kashmir Authenticity Portal</a></div>
+      <nav class="nav">
+        <a href="/">Home</a>
+        <a href="/products">Products</a>
+        <a href="/verify" class="active">Verify</a>
+        <a href="/register">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container narrow">
+      <h2>Verify Product Authenticity</h2>
+      <p>Enter the authentication code printed on your product's label or certificate.</p>
+
+      <div class="card">
+        <div class="form-group">
+          <label for="auth-code">Authentication Code</label>
+          <input
+            type="text"
+            id="auth-code"
+            placeholder="e.g. KAP-AB12CD34"
+            class="input-field"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+        <button id="verify-btn" class="btn btn-primary" onclick="verifyProduct()">
+          Verify Now
+        </button>
+      </div>
+
+      <div id="result" class="result-box hidden"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Kashmir Authenticity Portal.</p>
+    </div>
+  </footer>
+
+  <script>
+    async function verifyProduct() {
+      const code = document.getElementById('auth-code').value.trim();
+      const resultDiv = document.getElementById('result');
+      const btn = document.getElementById('verify-btn');
+
+      if (!code) {
+        showResult('error', 'Please enter an authentication code.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Verifying…';
+
+      try {
+        const res = await fetch(`/api/verify?code=${encodeURIComponent(code)}`);
+        const data = await res.json();
+
+        if (data.authentic) {
+          const p = data.product;
+          showResult('success', `
+            <strong>✅ Authentic Product</strong><br/>
+            <em>${data.message}</em><br/><br/>
+            <strong>Name:</strong> ${p.name}<br/>
+            <strong>Category:</strong> ${p.category}<br/>
+            <strong>Origin:</strong> ${p.origin || 'Kashmir'}<br/>
+            ${p.materials ? `<strong>Materials:</strong> ${p.materials}<br/>` : ''}
+          `);
+        } else {
+          showResult('error', `
+            <strong>❌ Not Verified</strong><br/>
+            ${data.message}
+          `);
+        }
+      } catch (err) {
+        showResult('error', 'Network error. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify Now';
+      }
+    }
+
+    function showResult(type, html) {
+      const div = document.getElementById('result');
+      div.className = `result-box ${type}`;
+      div.innerHTML = html;
+    }
+
+    document.getElementById('auth-code').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyProduct();
+    });
+  </script>
+</body>
+</html>

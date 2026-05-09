@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register as Manufacturer | Kashmir Authenticity Portal</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="logo"><a href="/">🌿 Kashmir Authenticity Portal</a></div>
+      <nav class="nav">
+        <a href="/">Home</a>
+        <a href="/products">Products</a>
+        <a href="/verify">Verify</a>
+        <a href="/register" class="active">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container narrow">
+      <h2>Register as a Manufacturer</h2>
+      <p>
+        Join the Kashmir Authenticity Portal to certify and list your genuine
+        Kashmiri products. All applications are reviewed before approval.
+      </p>
+
+      <div class="card">
+        <div id="form-error" class="alert alert-error hidden"></div>
+        <div id="form-success" class="alert alert-success hidden"></div>
+
+        <div class="form-group">
+          <label for="name">Full Name *</label>
+          <input type="text" id="name" class="input-field" placeholder="Your full name" />
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address *</label>
+          <input type="email" id="email" class="input-field" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone Number *</label>
+          <input type="tel" id="phone" class="input-field" placeholder="+91 9876543210" />
+        </div>
+        <div class="form-group">
+          <label for="business_name">Business / Craft Name *</label>
+          <input type="text" id="business_name" class="input-field" placeholder="Your business name" />
+        </div>
+        <div class="form-group">
+          <label for="address">Address *</label>
+          <textarea id="address" class="input-field" rows="3" placeholder="Full business address"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="website">Website (optional)</label>
+          <input type="url" id="website" class="input-field" placeholder="https://yourwebsite.com" />
+        </div>
+        <div class="form-group">
+          <label for="description">About Your Craft (optional)</label>
+          <textarea id="description" class="input-field" rows="4"
+            placeholder="Tell us about your craftsmanship and products…"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="password">Password *</label>
+          <input type="password" id="password" class="input-field" placeholder="Minimum 8 characters" />
+        </div>
+
+        <button class="btn btn-primary" onclick="submitRegistration()">Submit Application</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Kashmir Authenticity Portal.</p>
+    </div>
+  </footer>
+
+  <script>
+    async function submitRegistration() {
+      const fields = ['name','email','phone','business_name','address','password'];
+      const payload = {};
+      for (const f of fields) {
+        payload[f] = document.getElementById(f).value.trim();
+      }
+      payload.website = document.getElementById('website').value.trim();
+      payload.description = document.getElementById('description').value.trim();
+
+      hideAlerts();
+
+      try {
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          document.getElementById('form-success').textContent = data.message;
+          document.getElementById('form-success').classList.remove('hidden');
+        } else {
+          const msg = data.errors ? data.errors.join(' ') : (data.error || 'Registration failed.');
+          document.getElementById('form-error').textContent = msg;
+          document.getElementById('form-error').classList.remove('hidden');
+        }
+      } catch (err) {
+        document.getElementById('form-error').textContent = 'Network error. Please try again.';
+        document.getElementById('form-error').classList.remove('hidden');
+      }
+    }
+
+    function hideAlerts() {
+      document.getElementById('form-error').classList.add('hidden');
+      document.getElementById('form-success').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
