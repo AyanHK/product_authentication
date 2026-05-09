@@ -1,30 +1,45 @@
 """
-api/verify.py — Vercel serverless function
+api/verify.py — Kashmir Authenticity Portal
+============================================
 GET /api/verify?serial=KSH-2024-001
-Returns product details if found, or {"found": false}.
+
+Returns full product details if the serial number is found,
+or {"found": false} if it is not registered.
 """
 
 import sys
 import os
-import json
 
-# Make sure database.py is importable from the project root
+# Ensure the project root is on sys.path so database.py is importable
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from flask import jsonify
 import database as db
 
 
-def handler(request, response):
-    # Vercel passes query params via request.args (similar to Flask)
+def handler(request):
+    """Flask-compatible handler. Called from main.py."""
+
+    # Handle CORS preflight
+    if request.method == "OPTIONS":
+        return "", 200
+
     serial = (request.args.get("serial") or "").strip().upper()
 
     if not serial:
-        response.status_code = 400
-        return response.json({"error": "serial parameter is required"})
+        return jsonify({"error": "serial parameter is required"}), 400
 
-    product = db.get_product(serial)
+    try:
+        product = db.get_product(serial)
+    except EnvironmentError as e:
+        # ── SUPABASE INTEGRATION POINT ──────────────────────────────────────
+        # This error is raised when SUPABASE_URL / SUPABASE_KEY are not set.
+        # Set them in .env (local) or Vercel Environment Variables (production).
+        # ────────────────────────────────────────────────────────────────────
+        return jsonify({"error": str(e)}), 503
 
     if product:
-        return response.json({
+        return jsonify({
             "found":        True,
             "serialNumber": product["serial_number"],
             "productName":  product["product_name"],
@@ -37,4 +52,4 @@ def handler(request, response):
             "category":     product.get("category",      ""),
         })
 
-    return response.json({"found": False})
+    return jsonify({"found": False})

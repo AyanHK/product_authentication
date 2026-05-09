@@ -1,14 +1,14 @@
 {
   "version": 2,
   "builds": [
-    { "src": "api/*.py", "use": "@vercel/python" },
+    { "src": "main.py",    "use": "@vercel/python" },
     { "src": "index.html", "use": "@vercel/static" }
   ],
   "routes": [
-    { "src": "/api/verify",   "dest": "/api/verify.py"   },
-    { "src": "/api/register", "dest": "/api/register.py" },
-    { "src": "/api/products", "dest": "/api/products.py" },
-    { "src": "/(.*)",         "dest": "/index.html"      }
+    { "src": "/api/verify",   "dest": "/main.py" },
+    { "src": "/api/register", "dest": "/main.py" },
+    { "src": "/api/products", "dest": "/main.py" },
+    { "src": "/(.*)",         "dest": "/index.html" }
   ],
   "headers": [
     {

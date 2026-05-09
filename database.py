@@ -1,64 +1,109 @@
 """
 database.py — Kashmir Authenticity Portal
+==========================================
 Supabase (PostgreSQL) database layer.
-Used by both the manufacturer tool and the Vercel API.
+Used by the Vercel API handlers and the local manufacturer tool.
+
+SUPABASE INTEGRATION:
+    This file is ready for Supabase. To activate:
+    1. Set SUPABASE_URL and SUPABASE_KEY in your .env (local)
+       or in Vercel → Project Settings → Environment Variables (production).
+    2. Run the SQL schema in your Supabase SQL Editor (see SETUP.md).
+    3. Uncomment the Supabase client block below and remove the stub functions.
 
 Setup:
-    pip install supabase python-dotenv
+    pip install supabase python-dotenv flask
     Add your credentials to .env (see .env.example)
 """
 
 import os
 from datetime import datetime
-
 from dotenv import load_dotenv
-from supabase import create_client, Client
 
 load_dotenv()
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "")
-SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")  # publishable key from your Supabase project
+SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
 
-if not SUPABASE_URL or not SUPABASE_KEY:
-    raise EnvironmentError(
-        "Missing Supabase credentials.\n"
-        "Please set SUPABASE_URL and SUPABASE_KEY in your .env file.\n"
-        "See .env.example for reference."
-    )
-
-
-def get_client() -> Client:
-    """Return a Supabase client. One client is enough — it's stateless."""
-    return create_client(SUPABASE_URL, SUPABASE_KEY)
+# ---------------------------------------------------------------------------
+# Lazy Supabase client — only raises if you actually call a DB function
+# without credentials. Safe to import in Vercel cold starts.
+# ---------------------------------------------------------------------------
+_client = None
 
 
-# ──────────────────────────────────────────────────────────────────────────────
-# The SQL to create the products table lives in Supabase's dashboard SQL editor.
-# Run this once in your Supabase project (SQL Editor → New query):
+def get_client():
+    """
+    Return a cached Supabase client.
+
+    # ── SUPABASE INTEGRATION POINT ──────────────────────────────────────────
+    # When you are ready to connect Supabase, ensure SUPABASE_URL and
+    # SUPABASE_KEY are set, then uncomment the block below:
+    #
+    # from supabase import create_client
+    # global _client
+    # if _client is None:
+    #     if not SUPABASE_URL or not SUPABASE_KEY:
+    #         raise EnvironmentError(
+    #             "Missing Supabase credentials. "
+    #             "Set SUPABASE_URL and SUPABASE_KEY in your .env file."
+    #         )
+    #     _client = create_client(SUPABASE_URL, SUPABASE_KEY)
+    # return _client
+    # ────────────────────────────────────────────────────────────────────────
+    """
+    global _client
+    if _client is None:
+        if not SUPABASE_URL or not SUPABASE_KEY:
+            raise EnvironmentError(
+                "Missing Supabase credentials.\n"
+                "Set SUPABASE_URL and SUPABASE_KEY in your .env file.\n"
+                "See .env.example for reference."
+            )
+        # ── SUPABASE INTEGRATION POINT ──
+        # Replace this import with the real supabase library when ready:
+        from supabase import create_client
+        _client = create_client(SUPABASE_URL, SUPABASE_KEY)
+    return _client
+
+
+# ---------------------------------------------------------------------------
+# SQL schema reference (run once in Supabase SQL Editor)
+# ---------------------------------------------------------------------------
+# CREATE TABLE IF NOT EXISTS products (
+#     serial_number   TEXT PRIMARY KEY,
+#     product_name    TEXT NOT NULL,
+#     artisan         TEXT DEFAULT 'Unknown Artisan',
+#     craft           TEXT DEFAULT '',
+#     region          TEXT DEFAULT 'Kashmir',
+#     material        TEXT DEFAULT '',
+#     gi_tag          TEXT DEFAULT 'GI Tag Certified',
+#     category        TEXT DEFAULT '',
+#     registered_on   TEXT DEFAULT '',
+#     imported_from   TEXT DEFAULT '',
+#     created_at      TIMESTAMPTZ DEFAULT NOW()
+# );
 #
-#   CREATE TABLE IF NOT EXISTS products (
-#       serial_number   TEXT PRIMARY KEY,
-#       product_name    TEXT NOT NULL,
-#       artisan         TEXT DEFAULT 'Unknown Artisan',
-#       craft           TEXT DEFAULT '',
-#       region          TEXT DEFAULT 'Kashmir',
-#       material        TEXT DEFAULT '',
-#       gi_tag          TEXT DEFAULT 'GI Tag Certified',
-#       category        TEXT DEFAULT '',
-#       registered_on   TEXT DEFAULT '',
-#       imported_from   TEXT DEFAULT '',
-#       created_at      TIMESTAMPTZ DEFAULT NOW()
-#   );
-#
-#   -- Optional: seed the three demo records
-#   INSERT INTO products (serial_number, product_name, artisan, craft, region, material, gi_tag, category, registered_on)
-#   VALUES
-#     ('KSH-2024-001', 'Royal Pashmina Shawl',       'Ghulam Mohammad Bhat', 'Kani Weaving',            'Kanihama, Kashmir',  '100% Grade-A Pashmina',       'GI Tag Certified', 'Textiles & Weaving', 'March 2024'),
-#     ('KSH-2024-002', 'Hand-Knotted Silk Carpet',   'Mushtaq Ahmad Wani',   'Kashmiri Carpet Weaving', 'Srinagar, Kashmir',  'Pure Silk — 900 Knots/sq.in', 'GI Tag Certified', 'Textiles & Weaving', 'January 2024'),
-#     ('KSH-2024-003', 'Paper Mache Decorative Box', 'Farooq Ahmad Dar',     'Paper Mache (Kar-i-Qalam)','Old City, Srinagar','Hand-painted Paper Mache',   'GI Tag Certified', 'Painting & Art',     'May 2024')
-#   ON CONFLICT (serial_number) DO NOTHING;
-# ──────────────────────────────────────────────────────────────────────────────
+# -- Optional seed data:
+# INSERT INTO products (serial_number, product_name, artisan, craft, region,
+#                       material, gi_tag, category, registered_on)
+# VALUES
+#   ('KSH-2024-001','Royal Pashmina Shawl','Ghulam Mohammad Bhat',
+#    'Kani Weaving','Kanihama, Kashmir','100% Grade-A Pashmina',
+#    'GI Tag Certified','Textiles & Weaving','March 2024'),
+#   ('KSH-2024-002','Hand-Knotted Silk Carpet','Mushtaq Ahmad Wani',
+#    'Kashmiri Carpet Weaving','Srinagar, Kashmir',
+#    'Pure Silk — 900 Knots/sq.in','GI Tag Certified',
+#    'Textiles & Weaving','January 2024'),
+#   ('KSH-2024-003','Paper Mache Decorative Box','Farooq Ahmad Dar',
+#    'Paper Mache (Kar-i-Qalam)','Old City, Srinagar',
+#    'Hand-painted Paper Mache','GI Tag Certified','Painting & Art','May 2024')
+# ON CONFLICT (serial_number) DO NOTHING;
 
+
+# ---------------------------------------------------------------------------
+# Public API
+# ---------------------------------------------------------------------------
 
 def get_product(serial: str) -> dict | None:
     """Look up a single product by serial number. Returns None if not found."""
@@ -70,7 +115,7 @@ def get_product(serial: str) -> dict | None:
         .maybe_single()
         .execute()
     )
-    return result.data  # already a dict or None
+    return result.data  # dict or None
 
 
 def list_products(search: str = "") -> list[dict]:
@@ -82,7 +127,6 @@ def list_products(search: str = "") -> list[dict]:
 
     if search:
         term = f"%{search.lower()}%"
-        # Supabase supports OR filters via .or_()
         query = query.or_(
             f"serial_number.ilike.{term},"
             f"product_name.ilike.{term},"
@@ -164,9 +208,9 @@ def bulk_insert(rows: list[dict], imported_from: str = "") -> tuple[int, int, li
     return inserted, skipped, errors
 
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Quick sanity check — run this file directly to confirm your connection works
-# ──────────────────────────────────────────────────────────────────────────────
+# ---------------------------------------------------------------------------
+# Quick connection sanity-check — run: python database.py
+# ---------------------------------------------------------------------------
 if __name__ == "__main__":
     products = list_products()
     print(f"Connection OK — {len(products)} product(s) in database.")
