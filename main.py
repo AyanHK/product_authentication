@@ -14,17 +14,6 @@ Vercel routes API requests here via vercel.json:
   /*             → served from index.html (static)
 """
 
-from flask import Flask
-
-app = Flask(__name__)
-
-@app.route("/")
-def home():
-    return "Site working"
-
-@app.route("/api/verify")
-def verify():
-    return {"status": "working"}
 from flask import Flask, jsonify, request, send_from_directory
 import os
 
@@ -45,23 +34,43 @@ def index():
 # ---------------------------------------------------------------------------
 # API routes — delegated to the api/ modules
 # ---------------------------------------------------------------------------
-from api.verify import handler as verify_handler
-from api.register import handler as register_handler
-from api.products import handler as products_handler
+
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+
+@app.route("/")
+def home():
+    return "Backend working"
+
 
 @app.route("/api/verify", methods=["POST"])
 def verify():
-    return jsonify({"status": "ok"})
+    try:
+        data = request.json
+        serial_number = data.get("serial_number")
+
+        # Your verification logic here
+        return jsonify({
+            "success": True,
+            "serial_number": serial_number
+        })
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 
 @app.route("/api/register", methods=["POST"])
 def register():
-    return jsonify({"status": "ok"})
+    return jsonify({"status": "register route working"})
 
 
 @app.route("/api/products", methods=["GET"])
 def products():
-    return jsonify({"status": "ok"})
+    return jsonify({"status": "products route working"})
+
 
 # ---------------------------------------------------------------------------
 # CORS headers on every response
