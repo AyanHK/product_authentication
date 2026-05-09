@@ -14,21 +14,24 @@ Vercel routes API requests here via vercel.json:
   /*             → served from index.html (static)
 """
 
-from flask import Flask, jsonify, request, send_from_directory
+
+
 import os
+from flask import Flask, jsonify
 
-# ---------------------------------------------------------------------------
-# Flask app — also imported by Vercel's Python runtime
-# ---------------------------------------------------------------------------
-app = Flask(__name__, static_folder=".", static_url_path="")
+app = Flask(__name__)
 
+@app.route("/api/verify", methods=["GET", "POST"])
+def verify():
+    return jsonify({"status": "verify works"})
 
-# ---------------------------------------------------------------------------
-# Serve the frontend
-# ---------------------------------------------------------------------------
-@app.route("/")
-def index():
-    return send_from_directory(".", "index.html")
+@app.route("/api/register", methods=["POST"])
+def register():
+    return jsonify({"status": "register works"})
+
+@app.route("/api/products", methods=["GET"])
+def products():
+    return jsonify({"status": "products works"})
 
 
 # ---------------------------------------------------------------------------
