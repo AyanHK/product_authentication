@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kashmir Authenticity Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IM+Fell+English:ital@0;1&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:      #f5efe3;
+      --parchment:  #ede4d0;
+      --gold:       #8a5c1a;
+      --gold-light: #b8855c;
+      --gold-pale:  #d4b896;
+      --brown-dark: #2c1a08;
+      --brown-mid:  #5c3a10;
+      --brown-mute: #9a7850;
+      --green-auth: #2a5e2a;
+      --green-pale: #e8f0e8;
+      --red-warn:   #6a1e10;
+      --red-pale:   #f5ebe8;
+      --border:     rgba(138, 92, 26, 0.22);
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(180,130,60,0.13) 0%, transparent 70%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M0 30 Q15 0 30 30 Q45 60 60 30' fill='none' stroke='rgba(138,92,26,0.04)' stroke-width='1'/%3E%3C/svg%3E");
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: var(--brown-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 1.25rem 5rem;
+    }
+
+    /* ── Animations ───────────────────────────────────────────────────────── */
+    @keyframes spin      { to { transform: rotate(360deg); } }
+    @keyframes fadeDown  { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeUp    { from { opacity: 0; transform: translateY(14px);  } to { opacity: 1; transform: none; } }
+    @keyframes popIn     { 0%  { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.06); } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes shimmer   { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+    .anim-fade-down { animation: fadeDown 0.55s ease forwards; }
+    .anim-fade-up   { animation: fadeUp  0.5s  ease forwards; }
+
+    /* ── Header ───────────────────────────────────────────────────────────── */
+    header {
+      width: 100%;
+      max-width: 700px;
+      text-align: center;
+      padding: 3.5rem 0 2rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2.8rem;
+    }
+
+    .gov-label {
+      font-family: 'Courier Prime', monospace;
+      font-size: 10px;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--brown-mute);
+      margin-bottom: 1.2rem;
+      display: block;
+    }
+
+    .emblem {
+      font-size: 28px;
+      margin-bottom: 1rem;
+      display: block;
+      filter: sepia(0.3);
+    }
+
+    h1 {
+      font-family: 'IM Fell English', Georgia, serif;
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 400;
+      color: var(--brown-dark);
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+    }
+
+    h1 em {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .tagline {
+      font-family: 'Courier Prime', monospace;
+      font-size: 10px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-top: 0.7rem;
+      display: block;
+    }
+
+    /* ── Card ─────────────────────────────────────────────────────────────── */
+    .card {
+      width: 100%;
+      max-width: 640px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 1px;
+      box-shadow:
+        0 1px 2px rgba(100,60,10,0.04),
+        0 4px 24px rgba(100,60,10,0.08),
+        0 0 0 4px rgba(138,92,26,0.04);
+      padding: 2.8rem 2.8rem 2.4rem;
+      position: relative;
+    }
+
+    /* Corner marks */
+    .card::before, .card::after,
+    .card .corner-bl, .card .corner-br {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: var(--gold-pale);
+      border-style: solid;
+    }
+    .card::before  { top: 10px; left: 10px;  border-width: 1.5px 0 0 1.5px; }
+    .card::after   { top: 10px; right: 10px; border-width: 1.5px 1.5px 0 0; }
+    .card .corner-bl { bottom: 10px; left: 10px;  border-width: 0 0 1.5px 1.5px; }
+    .card .corner-br { bottom: 10px; right: 10px; border-width: 0 1.5px 1.5px 0; }
+
+    /* ── Section label ────────────────────────────────────────────────────── */
+    .section-label {
+      font-family: 'Courier Prime', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--brown-mute);
+      text-align: center;
+      margin-bottom: 1.6rem;
+    }
+
+    /* ── Input group ──────────────────────────────────────────────────────── */
+    .hint-text {
+      font-size: 15px;
+      color: var(--brown-mute);
+      text-align: center;
+      margin-bottom: 1.6rem;
+      line-height: 1.55;
+      font-style: italic;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      border: 1px solid var(--gold-pale);
+      background: #fdf9f4;
+      border-radius: 1px;
+      padding: 11px 16px;
+      font-family: 'Courier Prime', monospace;
+      font-size: 14px;
+      color: var(--brown-dark);
+      width: 270px;
+      outline: none;
+      letter-spacing: 0.1em;
+      text-align: center;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(138,92,26,0.08);
+    }
+
+    input[type="text"]::placeholder { color: var(--gold-pale); }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #fdf8f2;
+      border: none;
+      border-radius: 1px;
+      padding: 11px 28px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover  { background: var(--brown-mid); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--gold);
+      border-radius: 1px;
+      padding: 9px 24px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 14px;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      margin-top: 1.8rem;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-outline:hover { border-color: var(--gold); color: var(--brown-mid); }
+
+    .demo-hint {
+      font-family: 'Courier Prime', monospace;
+      font-size: 10px;
+      color: var(--gold-pale);
+      text-align: center;
+      margin-top: 1.2rem;
+      letter-spacing: 0.06em;
+    }
+
+    /* ── Loading state ────────────────────────────────────────────────────── */
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 2px solid rgba(138,92,26,0.15);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 1.2rem;
+    }
+
+    .loading-text {
+      font-family: 'Courier Prime', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--brown-mute);
+      text-align: center;
+      animation: shimmer 1.5s ease infinite;
+    }
+
+    /* ── Divider ──────────────────────────────────────────────────────────── */
+    .divider {
+      border: none;
+      border-bottom: 1px solid rgba(138,92,26,0.12);
+      margin: 1.6rem 0;
+    }
+
+    /* ── Result: Authentic ────────────────────────────────────────────────── */
+    .result-icon {
+      font-size: 54px;
+      display: block;
+      text-align: center;
+      margin-bottom: 0.8rem;
+      animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .auth-title {
+      font-family: 'IM Fell English', serif;
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--green-auth);
+      text-align: center;
+      margin-bottom: 0.2rem;
+    }
+
+    .auth-subtitle {
+      font-family: 'Courier Prime', monospace;
+      font-size: 10px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #4a8a4a;
+      text-align: center;
+    }
+
+    .product-title-label {
+      font-family: 'Courier Prime', monospace;
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--brown-mute);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .product-title-value {
+      font-family: 'IM Fell English', serif;
+      font-size: 22px;
+      color: var(--brown-dark);
+      text-align: center;
+      font-weight: 400;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem 2rem;
+      margin-top: 1.2rem;
+    }
+
+    .detail-label {
+      font-family: 'Courier Prime', monospace;
+      font-size: 8.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--brown-mute);
+      margin-bottom: 4px;
+    }
+
+    .detail-value {
+      font-size: 15px;
+      color: var(--brown-dark);
+      line-height: 1.35;
+    }
+
+    .detail-value.mono {
+      font-family: 'Courier Prime', monospace;
+      font-size: 13px;
+      color: var(--gold);
+    }
+
+    .gi-badge {
+      display: inline-block;
+      margin-top: 1.6rem;
+      font-family: 'Courier Prime', monospace;
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--green-auth);
+      border: 1px solid rgba(42,94,42,0.28);
+      padding: 6px 16px;
+      border-radius: 1px;
+      background: var(--green-pale);
+    }
+
+    /* ── Result: Not found ────────────────────────────────────────────────── */
+    .fail-title {
+      font-family: 'IM Fell English', serif;
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--red-warn);
+      text-align: center;
+      margin-bottom: 0.2rem;
+    }
+
+    .fail-subtitle {
+      font-family: 'Courier Prime', monospace;
+      font-size: 10px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #a03030;
+      text-align: center;
+    }
+
+    .warning-box {
+      background: var(--red-pale);
+      border: 1px solid rgba(180,80,60,0.18);
+      border-radius: 1px;
+      padding: 1.1rem 1.4rem;
+      margin-top: 1.4rem;
+      font-size: 15px;
+      color: var(--red-warn);
+      line-height: 1.65;
+      text-align: center;
+    }
+
+    .serial-tag {
+      display: inline-block;
+      font-family: 'Courier Prime', monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--brown-mute);
+      background: var(--parchment);
+      border: 1px solid var(--border);
+      padding: 5px 14px;
+      border-radius: 1px;
+      margin-top: 0.8rem;
+    }
+
+    /* ── Error state ──────────────────────────────────────────────────────── */
+    .error-text {
+      text-align: center;
+      color: #a03030;
+      font-size: 14px;
+      padding: 1rem 0;
+    }
+
+    /* ── Footer ───────────────────────────────────────────────────────────── */
+    footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      font-family: 'Courier Prime', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold-pale);
+      line-height: 2;
+    }
+
+    /* ── Responsive ───────────────────────────────────────────────────────── */
+    @media (max-width: 520px) {
+      .card { padding: 2rem 1.4rem; }
+      .detail-grid { grid-template-columns: 1fr; gap: 0.9rem; }
+      input[type="text"] { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="anim-fade-down">
+    <span class="gov-label">Government of Jammu &amp; Kashmir</span>
+    <span class="emblem">🏔</span>
+    <h1>Kashmir <em>Authenticity</em> Portal</h1>
+    <span class="tagline">Official Product Verification System</span>
+  </header>
+
+  <div class="card anim-fade-up">
+    <div class="corner-bl"></div>
+    <div class="corner-br"></div>
+
+    <!-- ── Idle / Input state ──────────────────────────────────────────── -->
+    <div id="view-idle">
+      <p class="section-label">Product Authentication</p>
+      <p class="hint-text">
+        Enter the serial number printed on your product's tag<br/>
+        to confirm it is a genuine Kashmiri artisan product.
+      </p>
+      <div class="input-row">
+        <input
+          type="text"
+          id="serialInput"
+          placeholder="e.g. KSH-2024-001"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button class="btn-primary" onclick="verify()">Verify</button>
+      </div>
+      <p class="demo-hint">Try: KSH-2024-001 · KSH-2024-002 · KSH-2024-003</p>
+    </div>
+
+    <!-- ── Loading state ───────────────────────────────────────────────── -->
+    <div id="view-loading" style="display:none; padding: 2.4rem 0; text-align:center;">
+      <div class="spinner"></div>
+      <p class="loading-text">Consulting the artisan registry…</p>
+    </div>
+
+    <!-- ── Result state ────────────────────────────────────────────────── -->
+    <div id="view-result" style="display:none;"></div>
+  </div>
+
+  <footer>
+    <p>Kashmir Handicrafts Board &middot; Govt. of J&amp;K &middot; All Rights Reserved</p>
+    <p>Protect Artisans &middot; Buy Authentic</p>
+  </footer>
+
+  <script>
+    // Pick up ?serial=KSH-2024-001 from the URL on page load
+    const urlSerial = new URLSearchParams(window.location.search).get("serial");
+    if (urlSerial) {
+      document.getElementById("serialInput").value = urlSerial;
+      verify();
+    }
+
+    // Enter key triggers verification
+    document.getElementById("serialInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") verify();
+    });
+
+    async function verify() {
+      const serial = document.getElementById("serialInput").value.trim().toUpperCase();
+      if (!serial) return;
+
+      show("loading");
+
+      try {
+        const res  = await fetch(`/api/verify?serial=${encodeURIComponent(serial)}`);
+        const data = await res.json();
+        show("result");
+        renderResult(data, serial);
+      } catch {
+        show("result");
+        document.getElementById("view-result").innerHTML =
+          `<p class="error-text">Could not reach the verification server. Please try again.</p>`;
+      }
+    }
+
+    function renderResult(data, serial) {
+      const el = document.getElementById("view-result");
+
+      if (data.found) {
+        el.innerHTML = `
+          <div class="anim-fade-up">
+            <div style="text-align:center; padding: 1rem 0 1.6rem;">
+              <span class="result-icon">✅</span>
+              <h2 class="auth-title">Genuine Kashmiri Product</h2>
+              <p class="auth-subtitle">Verified &amp; Registered</p>
+            </div>
+            <hr class="divider"/>
+            <div style="text-align:center; margin-bottom:1.2rem;">
+              <p class="product-title-label">Product</p>
+              <p class="product-title-value">${esc(data.productName)}</p>
+            </div>
+            <div class="detail-grid">
+              <div>
+                <p class="detail-label">Master Artisan</p>
+                <p class="detail-value">${esc(data.artisan) || '—'}</p>
+              </div>
+              <div>
+                <p class="detail-label">Craft Tradition</p>
+                <p class="detail-value">${esc(data.craft) || '—'}</p>
+              </div>
+              <div>
+                <p class="detail-label">Region of Origin</p>
+                <p class="detail-value">${esc(data.region) || '—'}</p>
+              </div>
+              <div>
+                <p class="detail-label">Material</p>
+                <p class="detail-value">${esc(data.material) || '—'}</p>
+              </div>
+              <div>
+                <p class="detail-label">Serial Number</p>
+                <p class="detail-value mono">${esc(data.serialNumber)}</p>
+              </div>
+              <div>
+                <p class="detail-label">Registered</p>
+                <p class="detail-value">${esc(data.registeredOn) || '—'}</p>
+              </div>
+            </div>
+            <div style="text-align:center;">
+              <span class="gi-badge">◆ ${esc(data.gi_tag)} &middot; Government of India</span>
+            </div>
+            <div style="text-align:center;">
+              <button class="btn-outline" onclick="reset()">Verify another product</button>
+            </div>
+          </div>`;
+      } else {
+        el.innerHTML = `
+          <div class="anim-fade-up">
+            <div style="text-align:center; padding: 1rem 0 1.6rem;">
+              <span class="result-icon">❌</span>
+              <h2 class="fail-title">Authentication Failed</h2>
+              <p class="fail-subtitle">Serial Not Found in Registry</p>
+            </div>
+            <hr class="divider"/>
+            <div class="warning-box">
+              <strong style="display:block; margin-bottom:0.4rem; font-size:16px;">
+                ⚠ This product could not be verified.
+              </strong>
+              This serial number is not present in the official Kashmiri Artisan Registry.
+              The product may be counterfeit — do not purchase without a valid verification.
+              <br/>
+              <span class="serial-tag">${esc(serial)}</span>
+            </div>
+            <div style="text-align:center;">
+              <button class="btn-outline" onclick="reset()">Try a different serial</button>
+            </div>
+          </div>`;
+      }
+    }
+
+    function reset() {
+      document.getElementById("serialInput").value = "";
+      show("idle");
+      document.getElementById("serialInput").focus();
+    }
+
+    function show(view) {
+      document.getElementById("view-idle").style.display    = view === "idle"    ? "" : "none";
+      document.getElementById("view-loading").style.display = view === "loading" ? "" : "none";
+      document.getElementById("view-result").style.display  = view === "result"  ? "" : "none";
+    }
+
+    // Prevent XSS when inserting API data into innerHTML
+    function esc(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
