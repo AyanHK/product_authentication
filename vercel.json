@@ -12,7 +12,15 @@
   ],
   "routes": [
     {
-      "src": "/api/(.*)",
+      "src": "/api/verify",
+      "dest": "/main.py"
+    },
+    {
+      "src": "/api/register",
+      "dest": "/main.py"
+    },
+    {
+      "src": "/api/products",
       "dest": "/main.py"
     },
     {
