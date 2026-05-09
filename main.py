@@ -14,6 +14,17 @@ Vercel routes API requests here via vercel.json:
   /*             → served from index.html (static)
 """
 
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Site working"
+
+@app.route("/api/verify")
+def verify():
+    return {"status": "working"}
 from flask import Flask, jsonify, request, send_from_directory
 import os
 
